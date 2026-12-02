@@ -1,0 +1,32 @@
+{
+  "chunk": {
+    "n_categories": 38,
+    "n_units": 4283,
+    "n_decisions": 162754,
+    "precision": 0.5671,
+    "recall": 0.5797,
+    "f1": 0.5431,
+    "auc": 0.9514,
+    "ap": 0.5591,
+    "base_rate": 0.0153,
+    "ap_lift": 36.5,
+    "excluded": []
+  },
+  "risk_ranking": {
+    "spearman": null,
+    "n_ranked": null
+  },
+  "contract": {
+    "n_categories": 38,
+    "n_units": 102,
+    "n_decisions": 3876,
+    "precision": 0.721,
+    "recall": 0.7007,
+    "f1": 0.6729,
+    "auc": 0.9176,
+    "ap": 0.782,
+    "base_rate": 0.2683,
+    "ap_lift": 2.9,
+    "excluded": []
+  }
+}
