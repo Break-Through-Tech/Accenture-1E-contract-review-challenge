@@ -1,0 +1,42 @@
+category,severity,missing_clause_risk,reason
+Document Name,0,no,Identifies the contract; no risk on its own
+Parties,0,no,Identifies who signed; no risk on its own
+Agreement Date,0,no,Informational date
+Effective Date,0,no,Informational date
+Expiration Date,1,yes,"Sets when obligations end; if missing, the contract's length is unclear"
+Governing Law,1,yes,"Can put disputes under an unfamiliar jurisdiction; if missing, where disputes are settled is uncertain"
+Renewal Term,2,no,Auto-renewal can lock the company in for another term
+Notice Period To Terminate Renewal,2,no,Missing the notice window means being renewed by default
+Termination For Convenience,2,yes,"The other side can walk away at any time; if missing, the company may have no easy exit"
+Post-Termination Services,2,no,Obligations continue after the contract ends
+Non-Compete,3,no,Directly restricts where and with whom the company can do business
+Exclusivity,3,no,Blocks working with other partners or customers
+No-Solicit Of Customers,2,no,Limits pursuing certain customers
+No-Solicit Of Employees,1,no,Limits hiring the other side's staff; usually narrow
+Competitive Restriction Exception,1,no,Carve-out that narrows a restriction; mostly informational
+Non-Disparagement,1,no,Limits public statements; rarely costly
+Most Favored Nation,2,no,Must match the best price or terms given to anyone else
+Change Of Control,2,no,A merger or acquisition can trigger termination or need consent
+Anti-Assignment,2,no,Cannot transfer the contract without consent; complicates deals and restructuring
+Rofr/Rofo/Rofn,2,no,"Other side gets first say on future deals, limiting options"
+Revenue/Profit Sharing,2,no,Ongoing share of revenue or profit owed
+Price Restrictions,2,no,Limits on raising prices
+Minimum Commitment,3,no,Must pay or buy a minimum amount even if it is not needed
+Volume Restriction,2,no,Caps on usage or quantity can limit growth or trigger fees
+Liquidated Damages,2,no,Pre-set penalty amounts owed on breach
+Cap On Liability,1,yes,"Limits damages, mostly protective; if missing, exposure may be unlimited"
+Uncapped Liability,3,no,Company could owe unlimited damages
+Warranty Duration,1,no,Defines how long product or service promises last
+Insurance,1,yes,"Requires coverage (a cost); if missing, losses may not be covered"
+Audit Rights,1,yes,"Other side may inspect records (a burden); if missing, the company cannot verify the other side"
+Covenant Not To Sue,2,no,"Gives up the right to sue or challenge, such as on IP"
+Third Party Beneficiary,1,no,Outside parties may be able to enforce the contract
+Ip Ownership Assignment,3,no,Company may give away ownership of IP it creates
+Joint Ip Ownership,2,no,Shared ownership makes using or licensing the IP harder
+License Grant,1,no,Core licensing term; risk depends on its scope
+Non-Transferable License,1,no,"License cannot be passed on, such as in an acquisition"
+Affiliate License-Licensor,1,no,Licensor's affiliates are involved; widens the parties
+Affiliate License-Licensee,1,no,Licensee's affiliates may use the license; widens access
+Unlimited/All-You-Can-Eat-License,2,no,Unlimited use for a fixed fee; a revenue risk for the licensor
+Irrevocable Or Perpetual License,2,no,License cannot be taken back or never ends
+Source Code Escrow,1,no,"Source code held by a third party, released only under set conditions"
