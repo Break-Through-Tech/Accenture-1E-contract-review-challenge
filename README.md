@@ -18,8 +18,8 @@ quotes the exact passage behind every flag, and sorts a stack of contracts into
 |---|---|---|
 | Jasleen Kaur | [@jasleenkaur0119](https://github.com/jasleenkaur0119) | TF-IDF + logistic regression baseline; clause severity ratings |
 | Claire Cheng | [@clarify239](https://github.com/clarify239) | Exploratory data analysis; Streamlit demo app |
-| Tommy Hastings | [@thas547](https://github.com/thas547) | Error analysis on the DistilRoBERTa run |
-| Ethan Fregene | [@e-fregene](https://github.com/e-fregene) | Missing-clause risk signal |
+| Tommy Hastings | [@thas547](https://github.com/thas547) | Chunking Stratgey; Error analysis on the DistilRoBERTa run |
+| Ethan Fregene | [@e-fregene](https://github.com/e-fregene) | TF-IDF; Clause-label selection + analysis; Missing-clause risk signal |
 | Ferdous Ahmed | [@FerdousCodes](https://github.com/FerdousCodes) | Documentation |
 | Tino Chikodzi | [@tchikodzi1](https://github.com/tchikodzi1) | First CUAD → classification data conversion and Legal-BERT training scripts |
 | Jay Mittal | [@jayM-11](https://github.com/jayM-11) | Chunking and validation split; transformer training and evaluation; contract roll-up; risk-scoring layer; notebook consolidation |
