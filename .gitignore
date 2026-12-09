@@ -31,3 +31,7 @@ data/processed/
 # Streamlit app: local model copy and secrets
 app/model/
 .streamlit/secrets.toml
+
+# Working material, not part of the deliverable
+screenshots/
+drive-download-*/
