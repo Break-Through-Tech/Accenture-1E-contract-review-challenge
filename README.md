@@ -1,116 +1,373 @@
-# Accenture - Contract Review
----
+# Reading Contracts Faster — CUAD Clause Detection and Risk Triage
 
-### 👥 **Team Members**
+**Break Through Tech AI Studio, Fall 2026 · Host company: Accenture**
 
-| Name             | GitHub Handle | Contribution                                                             |
-|------------------|---------------|--------------------------------------------------------------------------|
-| Jasleen Kaur     | @jasleenkaur0119|
-| Claire Cheng     | @clarify239   |                                                                          |
-| Tommy Hastings   | @thas547      |                                                                          |
-| Ethan Fregene    | @e-fregene    |                                                                          |
-| Ferdous Ahmed    | @FerdousCodes |                                                                          |
-| Tino Chikodzi    | @tchikodzi1   |                                                                          |
----
+A reviewer opening a 50-page commercial contract has no map. The clauses that carry
+risk — an uncapped liability, a change-of-control trigger, a missing audit right — are
+rare, scattered, and look like every other paragraph until you read them.
 
-## 🎯 **Project Highlights**
-
-**Example:**
-
-- Developed a machine learning model using `[model type/technique]` to address `[challenge project task]`.
-- Achieved `[key metric or result]`, demonstrating `[value or impact]` for `[host company]`.
-- Generated actionable insights to inform business decisions at `[host company or stakeholders]`.
-- Implemented `[specific methodology]` to address industry constraints or expectations.
+This project builds the map. It takes raw contract text, finds **40 clause types**,
+quotes the exact passage behind every flag, and sorts a stack of contracts into
+**High / Medium / Low** review priority.
 
 ---
 
-## 👩🏽‍💻 **Setup and Installation**
+## Team
 
-**Provide step-by-step instructions so someone else can run your code and reproduce your results. Depending on your setup, include:**
+| Name | GitHub | Main contribution |
+|---|---|---|
+| Jasleen Kaur | [@jasleenkaur0119](https://github.com/jasleenkaur0119) | TF-IDF + logistic regression baseline; clause severity ratings |
+| Claire Cheng | [@clarify239](https://github.com/clarify239) | Exploratory data analysis; Streamlit demo app |
+| Tommy Hastings | [@thas547](https://github.com/thas547) | Error analysis on the DistilRoBERTa run |
+| Ethan Fregene | [@e-fregene](https://github.com/e-fregene) | Missing-clause risk signal |
+| Ferdous Ahmed | [@FerdousCodes](https://github.com/FerdousCodes) | Documentation |
+| Tino Chikodzi | [@tchikodzi1](https://github.com/tchikodzi1) | First CUAD → classification data conversion and Legal-BERT training scripts |
+| Jay Mittal | [@jayM-11](https://github.com/jayM-11) | Chunking and validation split; transformer training and evaluation; contract roll-up; risk-scoring layer; notebook consolidation |
 
-* How to clone the repository:
-* How to install dependencies:
-* How to set up the environment:
-* How to access the dataset(s):
-* How to run the notebook or scripts:
-
----
-
-## 🏗️ **Project Overview**
-
-**Describe:**
-
-- How this project is connected to the Break Through Tech AI Program
-- Your AI Studio host company and the project objective and scope
-- The real-world significance of the problem and the potential impact of your work
+**Challenge Advisor:** Athina Gerodias (Accenture) · **AI Studio Coach:** Parth Dali (Break Through Tech)
 
 ---
 
-## 📊 **Data Exploration**
+## Project highlights
 
-**You might consider describing the following (as applicable):**
-
-* The dataset(s) used: origin, format, size, type of data
-* Data exploration and preprocessing approaches
-* Insights from your Exploratory Data Analysis (EDA)
-* Challenges and assumptions when working with the dataset(s)
-
-**Potential visualizations to include:**
-
-* Plots, charts, heatmaps, feature visualizations, sample dataset images
-
----
-
-## 🧠 **Model Development**
-
-**You might consider describing the following (as applicable):**
-
-* Model(s) used (e.g., CNN with transfer learning, regression models)
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
-
+- Fine-tuned **DistilRoBERTa** as a 40-label multi-label classifier over 25,280 overlapping
+  contract passages, reaching **macro-F1 0.570 per passage** and **0.709 per contract** on the
+  official CUAD test split (38 scored categories, 102 held-out contracts).
+- Built a **TF-IDF + logistic regression baseline** on identical chunks, splits and categories.
+  The transformer beats it per passage (0.570 vs 0.525) and **ties it per contract**
+  (0.709 vs 0.717) — a finding we report rather than bury, and one that says more about the
+  `max` roll-up than about either model. See [Results](#results).
+- Every flag is **evidence-backed**: the passage that produced it is recovered with `idxmax`
+  and shown alongside. On contracts that truly contain a clause, the top-ranked passage is a
+  correct one **85.5%** of the time.
+- A four-signal **risk score** (clause severity, model confidence, accumulation, missing
+  clauses) sorts 102 test contracts into 21 High / 30 Medium / 51 Low.
+- Under stated assumptions, triage cuts first-pass reading from **76.5 to 53.5 reviewer-hours**
+  — about **30%**. The assumptions are documented and the figure is sensitivity-tested.
 
 ---
 
-## 📈 **Results & Key Findings**
+## Setup and installation
 
-**You might consider describing the following (as applicable):**
+### 1. Clone
 
-* Performance metrics (e.g., Accuracy, F1 score, RMSE)
-* How your model performed
-* Insights from evaluating model fairness
+```bash
+git clone https://github.com/Break-Through-Tech/Accenture-1E-contract-review-challenge.git
+cd Accenture-1E-contract-review-challenge
+```
 
-**Potential visualizations to include:**
+### 2. Environment
 
-* Confusion matrix, precision-recall curve, feature importance plot, prediction distribution, outputs from fairness or explainability tools
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 3. Data
+
+CUAD v1 is already in `data/cuad/` (`CUADv1.json`, the official `test.json`, and the
+category descriptions). Nothing to download. The processed frames in `data/processed/`
+are git-ignored and regenerated by the notebook.
+
+### 4. Run the pipeline
+
+Open **`notebooks/main.ipynb`** and run it top to bottom. It is self-configuring: on Colab
+it clones this repo and mounts Drive if it can; locally it uses your checkout.
+
+Section 6 has a single switch:
+
+| | |
+|---|---|
+| `TRAIN = True` | Trains from scratch. **Needs a GPU** (Colab → Runtime → Change runtime type → T4). ~25 min. |
+| `TRAIN = False` | Skips training and analyses a saved run in `runs/`. Runs anywhere in about a minute, no GPU. Every result below section 6 still appears. |
+
+Training on CPU is not an option — a backward pass at batch 32 × 512 tokens exhausts
+Colab's system RAM before it finishes.
+
+### 5. Baseline (optional)
+
+```bash
+python tfidf_baseline.py          # ~5 min on CPU, after notebook section 5.4
+```
+
+### 6. Demo app
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+`examples/supply_agreement.txt` is a real CUAD contract you can paste in to try it.
+Expects model files and `thresholds.json` in `app/model/` (git-ignored), or set
+`MODEL_SOURCE` to a folder path or Hugging Face repo name.
+
+### Repository layout
+
+```
+notebooks/main.ipynb     the full pipeline, sections 0–11
+tfidf_baseline.py        TF-IDF + logistic regression baseline
+category_severity.csv    legal severity rating 0–3 per clause type
+app/                     Streamlit demo app
+data/cuad/               CUAD v1 as released
+data/processed/          chunked frames written by the notebook (git-ignored)
+examples/                sample contracts for the demo
+runs/                    one folder per training run, plus index.csv
+docs/                    Break Through Tech program briefs
+docs/figures/            charts used in the README and the deck
+outputs/                 metrics, probabilities, model weights (git-ignored)
+```
+
+Every run folder in `runs/` is self-describing: `config.json`, `summary.txt`, per-category
+metrics at both levels, tuned thresholds, and the raw probability arrays. `runs/index.csv`
+carries one row per run so results are comparable at a glance rather than from memory. The
+reported run is **`20261204-182340_distilroberta-base_e12`**.
 
 ---
 
-## 🚀 **Next Steps**
+## Project overview
 
-**You might consider addressing the following (as applicable):**
+Break Through Tech AI Studio pairs student teams with a host company on a real problem.
+Ours came from **Accenture**: contract review is slow, expensive, and hard to prioritise.
+Gartner has put contract work at up to half a legal department's time, and industry surveys
+report multi-week delays from review bottlenecks.
 
-* What are some of the limitations of your model?
-* What would you do differently with more time/resources?
-* What additional datasets or techniques would you explore?
+The scope we agreed with our advisor:
 
----
+1. Detect which of CUAD's clause types appear in a contract.
+2. Quote the passage behind every detection, so a reviewer can verify rather than trust.
+3. Rank a portfolio of contracts so the riskiest get read first.
 
-## 📝 **License**
-
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type. 
-
-**Example:**
-This project is licensed under the MIT License.
-
----
-
-## 📄 **References** (Optional but encouraged)
-
-Cite relevant papers, articles, or resources that supported your project.
+The deliverable is explicitly a **prioritisation aid, not a filter**. At 74% contract-level
+recall, skimming the Low bucket will miss things. The product claim is that a reviewer reads
+in a better order, not that they can stop reading.
 
 ---
 
-## 🙏 **Acknowledgements** (Optional but encouraged)
+## Data exploration
 
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+**CUAD v1** (Atticus Project): 510 commercial contracts, 41 clause categories, ~13,000
+expert annotations, released as a question-answering dataset. Official split: **408 train /
+102 test**. At our advisor's instruction the test split is never touched or re-split.
+
+### Preprocessing
+
+- **QA → multi-label classification.** Each annotated span becomes a positive label for the
+  passage containing it.
+- **Chunking.** Contracts far exceed any transformer's context, so each is cut into
+  **510-token windows with 256-token overlap** using the DistilRoBERTa tokenizer — enough
+  overlap that a clause split at a boundary still appears whole in a neighbour. Result:
+  **17,984 fit / 3,013 validation / 4,283 test chunks** (25,280 total).
+- **Validation split.** CUAD ships only train and test, but 40 categories need 40 decision
+  thresholds and there is nowhere honest to tune them. We carve **61 validation contracts**
+  out of the 407 training contracts — **split by contract, never by chunk**, since
+  overlapping chunks on both sides would measure memorisation. Seeded candidate splits are
+  scored by how many categories keep positives on both sides.
+
+### What EDA showed
+
+- **Severe class imbalance.** The chunk-level positive rate is **1.5%** — roughly 1 passage
+  in 65 contains any given risky clause. This drives every later design choice.
+- **Category frequency spans three orders of magnitude.** `Document Name` appears in 407 of
+  407 training contracts; `Most Favored Nation` has **3** positive chunks in the whole test set.
+- **Three categories are removed from the headline, for three different reasons.**
+  `Price Restrictions` has zero test positives and is unscoreable at any threshold.
+  `Document Name` (407/407) and `Parties` (406/407) are trivially predictable and would
+  silently inflate a macro-average, so they are predicted but excluded from scoring.
+  **40 categories predicted, 38 scored.**
+- **Contract length varies widely**, which turns out to matter: length bias appears again in
+  the risk layer.
+
+![Class imbalance per category](docs/figures/4-class-imbalance.png)
+
+Figures are in `docs/figures/` and are regenerated by the notebook.
+
+---
+
+## Model development
+
+**Model.** `distilroberta-base` with a 40-output multi-label head.
+
+| Setting | Value |
+|---|---|
+| Max length | 512 tokens |
+| Batch size | 32 |
+| Learning rate | 3e-5, linear schedule, 10% warmup |
+| Epochs | 12 |
+| Weight decay | 0.01 |
+| Loss | `BCEWithLogitsLoss` with `pos_weight = sqrt(neg/pos)`, range 5.1–24.5 |
+| Seed | 42 |
+
+The `sqrt` on `pos_weight` is deliberate: raw `neg/pos` at a 1.5% base rate pushes the model
+into predicting everything positive. The epoch count came from a sweep — 6 epochs left
+several categories at F1 0.000, 12 removed all of them, confirming undertraining rather
+than a broken pipeline.
+
+### Per-category thresholds
+
+A single 0.5 cutoff is wrong for 40 categories with base rates spanning three orders of
+magnitude. We take the cutoff that maximises F1 **on validation only**, per category, then
+apply those frozen cutoffs to test exactly once.
+
+A fixed 0.05–0.95 grid was tried first and failed: it assumes calibrated probabilities, which
+a 40-label head at this positive rate does not produce. Outputs for a rare category can
+compress into a band narrower than the grid spacing, scoring F1 = 0 for a category the model
+actually ranks well. `precision_recall_curve` returns every threshold at which the confusion
+matrix changes, so we search those exactly. All 40 thresholds tuned, spanning **0.255 to
+0.941** (median 0.714).
+
+### Contract roll-up and evidence
+
+Chunk scores become contract scores via `groupby().max()` — "this clause appears somewhere".
+`max`, `top-2`, `top-3`, `mean` and `noisy-OR` were compared; the first three sit within
+noise of each other and `max` is the simplest. Thresholds are **re-tuned** at this level,
+because the roll-up moves the base rate from 1.5% to 26.8%. `idxmax` then recovers which
+passage produced the score, which is what makes every flag quotable.
+
+### Risk scoring
+
+Four signals per contract: **clause severity** (0–3, rated by the team), **model confidence**,
+**accumulation** (how many risky clauses), and **missing clauses** (expected protections that
+are absent). Contracts are bucketed at the 50th and 80th percentile of the resulting score.
+
+---
+
+## Results
+
+### Headline — 12-epoch run, macro over 38 scored categories
+
+| | Per passage (4,283 chunks) | Per contract (102 contracts) |
+|---|---|---|
+| Precision | 0.580 | 0.720 |
+| Recall | 0.610 | 0.737 |
+| **F1** | **0.570** | **0.709** |
+| AUC | 0.948 | 0.925 |
+| Average precision | 0.584 | 0.807 |
+| Base rate | 0.0153 (**38× lift**) | 0.268 (3.0× lift) |
+
+The two levels answer different questions and are always quoted with their base rate.
+Neither is comparable to published CUAD AUPR figures, which score span extraction.
+
+### Against the baseline
+
+| | TF-IDF + LogReg | DistilRoBERTa |
+|---|---|---|
+| Macro-F1, per passage | 0.525 | **0.570** |
+| Macro-AP, per passage | 0.571 | **0.584** |
+| AUC, per passage | **0.970** | 0.948 |
+| Macro-F1, per contract | **0.717** | 0.709 |
+| Macro-AP, per contract | 0.796 | **0.803** |
+| Evidence accuracy | 83.3% | **85.5%** |
+
+The transformer wins per passage — ahead on 28 of 38 categories — and picks the correct
+evidence passage more often. **At contract level the two are tied**, and we report that
+plainly. The reason is structural: `max` roll-up compresses ~42 chunk scores into one bit per
+category, so any competent detector saturates. Contract-level F1 is a weak discriminator
+between models, not a verdict on either.
+
+Run-to-run variation is about **±0.03** (two identical configurations produced 0.577 and
+0.543), so differences smaller than that are noise. `runs/index.csv` keeps one row per run so
+the comparison is visible rather than remembered.
+
+![Per-category F1](docs/figures/5-per-category-f1.png)
+
+### Key findings
+
+1. **No category scores 0.000.** The 3-epoch run had several; longer training removed all.
+2. **Ten categories are usable today** (F1 ≥ 0.70) — Governing Law 0.89, Anti-Assignment 0.83,
+   Expiration Date 0.81. These are clauses with fixed boilerplate; "shall be governed by the
+   laws of" is nearly a deterministic cue.
+3. **Nine categories rank well but score badly** (AUC > 0.90, F1 < 0.50). The model finds the
+   right passages and the cutoff is in the wrong place — a thresholding problem, not a
+   comprehension one, and the cheaper half of the problem to fix.
+4. **One genuine failure: Non-Disparagement**, F1 0.111 on 14 test positives.
+5. **Most Favored Nation (F1 0.08) is not a failure, it is unmeasurable** — 3 positive chunks.
+   `Source Code Escrow` at F1 0.80 off 3 positives is the same noise in the other direction.
+6. **Support explains performance only partly** (Spearman 0.45). `No-Solicit Of Employees`
+   reaches 0.79 on 18 positives while `Post-Termination Services` manages 0.48 on 101. What
+   separates them is how distinctive the clause language is — the argument for
+   structure-aware chunking over simply collecting more data.
+7. **The risk score is dominated by clause count, not severity** (Spearman 0.982 against a
+   plain count of detected clauses). The severity table moves 6% of contracts between buckets
+   but is not what orders them. This is the opposite of the design's intent and the first
+   thing we flagged to our advisor.
+
+### Estimated reviewer time saved
+
+| | |
+|---|---|
+| Read everything | 76.5 reviewer-hours for 102 contracts |
+| With triage | 53.5 hours |
+| **Difference** | **22.9 hours (30%)** |
+
+Assumptions: 45 minutes for a full first-pass review, 40% of that for a skim, Low bucket
+skimmed, High and Medium read in full.
+
+The percentage is **invariant to the per-contract review time** — at 45, 60, 92 or 120
+minutes the saving is still 30%, because the clock cancels: (51 + 51 × 0.4) / 102 = 0.70.
+The real driver is the skim factor: 0.2 → 40% saved, 0.4 → 30%, 0.6 → 20%.
+
+![Sensitivity of the saving to the skim factor](docs/figures/6-sensitivity.png)
+
+Caveats that matter more than the number:
+
+- Contract-level recall is 74%, so skimming the Low bucket **will** miss clauses. This is a
+  prioritisation aid, not a filter.
+- No reviewer has timed this pipeline. 45 minutes is an assumption, not a measurement.
+- Savings scale with how skewed the portfolio is. On CUAD the Low bucket is half the set; a
+  riskier portfolio saves less.
+
+---
+
+## Limitations and next steps
+
+**Limitations**
+
+- Thresholds are tuned on 61 validation contracts; categories with few validation positives
+  have close-to-arbitrary cutoffs.
+- CUAD is US commercial contracts in English, mostly SEC filings. Nothing here is validated
+  on other jurisdictions, languages, or contract families.
+- The risk score is driven by clause count and, through it, by contract length (Spearman
+  0.800 against chunk count). It cannot currently tell a long ordinary contract from a short
+  dangerous one.
+- The 30% time-saving rests on two unmeasured assumptions and has never been checked against
+  a real reviewer.
+- Four of 41 categories are excluded or unscoreable.
+
+**Next steps**
+
+1. **Structure-aware chunking.** Fixed 510-token windows cut mid-clause. Splitting at sentence
+   or section boundaries is the most promising single change to passage-level scores.
+2. **Fix the thresholding on the nine threshold-limited categories** — more validation data,
+   or per-category calibration, before any more training.
+3. **Length-normalise the risk score** so clause density, not contract size, drives the order.
+4. **Time a real reviewer** against the triage queue and replace the assumption with a number.
+5. **Domain-pretrained encoders** (Legal-BERT, CaseHOLD-pretrained models) on the same splits.
+6. Package model weights so the Streamlit app runs from a clean clone.
+
+---
+
+## References
+
+- Hendrycks et al., *CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review*,
+  NeurIPS 2021 Datasets and Benchmarks. [arXiv:2103.06268](https://arxiv.org/abs/2103.06268)
+- The Atticus Project — [atticusprojectai.org](https://www.atticusprojectai.org/cuad)
+- Tekin, *Abstention Errors and Segment Support in CUAD*, 2026.
+  [arXiv:2609.13274](https://arxiv.org/abs/2609.13274)
+- Sanh et al., *DistilBERT, a distilled version of BERT*.
+  [arXiv:1910.01108](https://arxiv.org/abs/1910.01108)
+
+---
+
+## License
+
+This project is released under the **MIT License**.
+
+---
+
+## Acknowledgements
+
+Thank you to **Athina Gerodias** at Accenture, our Challenge Advisor, whose guidance shaped
+two decisions visible throughout this work — keeping the official CUAD test split untouched,
+and how we handled the sparsest clause categories. Thank you to **Parth Dali**, our AI Studio
+Coach, and to **Break Through Tech** for the AI Studio program and for connecting us with
+Accenture.
